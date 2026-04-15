@@ -28,7 +28,9 @@ namespace TovarAccounting
             this.btnManageCategories = new System.Windows.Forms.Button();
             this.btnManageBrands = new System.Windows.Forms.Button();
             this.btnPriceList = new System.Windows.Forms.Button();
+            this.btnSetPrices = new System.Windows.Forms.Button();
             this.cmbCategory = new System.Windows.Forms.ComboBox();
+            this.cmbBrand = new System.Windows.Forms.ComboBox();
             this.lblTotalValue = new System.Windows.Forms.Label();
             this.txtSearch = new System.Windows.Forms.TextBox();
             this.dtpStartDate = new System.Windows.Forms.DateTimePicker();
@@ -37,6 +39,7 @@ namespace TovarAccounting
             this.btnLoadSales = new System.Windows.Forms.Button();
             this.btnExportPdf = new System.Windows.Forms.Button();
             this.btnExportPriceList = new System.Windows.Forms.Button();
+            this.btnExportSelectedPricePdf = new System.Windows.Forms.Button();
             this.btnClearSales = new System.Windows.Forms.Button();
             this.lblTotalSales = new System.Windows.Forms.Label();
             this.lblTotalProfit = new System.Windows.Forms.Label();
@@ -80,9 +83,12 @@ namespace TovarAccounting
             this.tabProducts.Controls.Add(this.btnEditProduct);
             this.tabProducts.Controls.Add(this.btnDeleteProduct);
             this.tabProducts.Controls.Add(this.btnSellProduct);
+            this.tabProducts.Controls.Add(this.btnSetPrices);
             this.tabProducts.Controls.Add(this.btnManageCategories);
             this.tabProducts.Controls.Add(this.btnManageBrands);
             this.tabProducts.Controls.Add(this.btnPriceList);
+            this.tabProducts.Controls.Add(this.btnExportSelectedPricePdf);
+            this.tabProducts.Controls.Add(this.cmbBrand);
             this.tabProducts.Controls.Add(this.cmbCategory);
             this.tabProducts.Controls.Add(this.txtSearch);
             this.tabProducts.Controls.Add(this.lblTotalValue);
@@ -134,12 +140,12 @@ namespace TovarAccounting
             this.colFlavor,
             this.colQuantity,
             this.colPurchasePrice});
-            this.dgvProducts.Location = new System.Drawing.Point(13, 50);
-            this.dgvProducts.MultiSelect = false;
+            this.dgvProducts.Location = new System.Drawing.Point(13, 140);
+            this.dgvProducts.MultiSelect = true;
             this.dgvProducts.Name = "dgvProducts";
             this.dgvProducts.ReadOnly = true;
             this.dgvProducts.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvProducts.Size = new System.Drawing.Size(1166, 520);
+            this.dgvProducts.Size = new System.Drawing.Size(1166, 440);
             this.dgvProducts.TabIndex = 0;
             //
             // colId
@@ -194,12 +200,12 @@ namespace TovarAccounting
             this.colSaleDate,
             this.colSalePrice,
             this.colProfit});
-            this.dgvSales.Location = new System.Drawing.Point(13, 50);
+            this.dgvSales.Location = new System.Drawing.Point(13, 70);
             this.dgvSales.MultiSelect = false;
             this.dgvSales.Name = "dgvSales";
             this.dgvSales.ReadOnly = true;
             this.dgvSales.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvSales.Size = new System.Drawing.Size(1166, 520);
+            this.dgvSales.Size = new System.Drawing.Size(1166, 510);
             this.dgvSales.TabIndex = 0;
             //
             // colSaleId
@@ -235,82 +241,109 @@ namespace TovarAccounting
             //
             // btnAddProduct
             //
-            this.btnAddProduct.Location = new System.Drawing.Point(880, 10);
+            this.btnAddProduct.Location = new System.Drawing.Point(15, 42);
             this.btnAddProduct.Name = "btnAddProduct";
-            this.btnAddProduct.Size = new System.Drawing.Size(110, 30);
+            this.btnAddProduct.Size = new System.Drawing.Size(120, 28);
             this.btnAddProduct.TabIndex = 1;
-            this.btnAddProduct.Text = "Добавить";
+            this.btnAddProduct.Text = "➕ Добавить";
             this.btnAddProduct.UseVisualStyleBackColor = true;
             this.btnAddProduct.Click += new System.EventHandler(this.btnAddProduct_Click);
             //
             // btnEditProduct
             //
-            this.btnEditProduct.Location = new System.Drawing.Point(1045, 10);
+            this.btnEditProduct.Location = new System.Drawing.Point(145, 42);
             this.btnEditProduct.Name = "btnEditProduct";
-            this.btnEditProduct.Size = new System.Drawing.Size(120, 30);
+            this.btnEditProduct.Size = new System.Drawing.Size(130, 28);
             this.btnEditProduct.TabIndex = 2;
-            this.btnEditProduct.Text = "Редактировать";
+            this.btnEditProduct.Text = "✏️ Редактировать";
             this.btnEditProduct.UseVisualStyleBackColor = true;
             this.btnEditProduct.Click += new System.EventHandler(this.btnEditProduct_Click);
             //
             // btnDeleteProduct
             //
-            this.btnDeleteProduct.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnDeleteProduct.Location = new System.Drawing.Point(13, 580);
+            this.btnDeleteProduct.Location = new System.Drawing.Point(285, 42);
             this.btnDeleteProduct.Name = "btnDeleteProduct";
-            this.btnDeleteProduct.Size = new System.Drawing.Size(110, 30);
+            this.btnDeleteProduct.Size = new System.Drawing.Size(110, 28);
             this.btnDeleteProduct.TabIndex = 3;
-            this.btnDeleteProduct.Text = "Удалить";
+            this.btnDeleteProduct.Text = "🗑️ Удалить";
             this.btnDeleteProduct.UseVisualStyleBackColor = true;
             this.btnDeleteProduct.Click += new System.EventHandler(this.btnDeleteProduct_Click);
             //
             // btnSellProduct
             //
-            this.btnSellProduct.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnSellProduct.Location = new System.Drawing.Point(140, 580);
+            this.btnSellProduct.Location = new System.Drawing.Point(405, 42);
             this.btnSellProduct.Name = "btnSellProduct";
-            this.btnSellProduct.Size = new System.Drawing.Size(130, 30);
+            this.btnSellProduct.Size = new System.Drawing.Size(120, 28);
             this.btnSellProduct.TabIndex = 4;
-            this.btnSellProduct.Text = "Продать товар";
+            this.btnSellProduct.Text = "💵 Продать";
             this.btnSellProduct.UseVisualStyleBackColor = true;
             this.btnSellProduct.Click += new System.EventHandler(this.btnSellProduct_Click);
             //
+            // btnSetPrices
+            //
+            this.btnSetPrices.Location = new System.Drawing.Point(535, 42);
+            this.btnSetPrices.Name = "btnSetPrices";
+            this.btnSetPrices.Size = new System.Drawing.Size(145, 28);
+            this.btnSetPrices.TabIndex = 18;
+            this.btnSetPrices.Text = "💲 Установить цены";
+            this.btnSetPrices.UseVisualStyleBackColor = true;
+            this.btnSetPrices.Click += new System.EventHandler(this.btnSetPrices_Click);
+            //
             // btnManageBrands
             //
-            this.btnManageBrands.Location = new System.Drawing.Point(385, 10);
+            this.btnManageBrands.Location = new System.Drawing.Point(665, 10);
             this.btnManageBrands.Name = "btnManageBrands";
-            this.btnManageBrands.Size = new System.Drawing.Size(100, 30);
+            this.btnManageBrands.Size = new System.Drawing.Size(100, 25);
             this.btnManageBrands.TabIndex = 14;
-            this.btnManageBrands.Text = "Бренды";
+            this.btnManageBrands.Text = "🏷️ Бренды";
             this.btnManageBrands.UseVisualStyleBackColor = true;
             this.btnManageBrands.Click += new System.EventHandler(this.btnManageBrands_Click);
             //
             // btnManageCategories
             //
-            this.btnManageCategories.Location = new System.Drawing.Point(540, 10);
+            this.btnManageCategories.Location = new System.Drawing.Point(545, 10);
             this.btnManageCategories.Name = "btnManageCategories";
-            this.btnManageCategories.Size = new System.Drawing.Size(120, 30);
+            this.btnManageCategories.Size = new System.Drawing.Size(110, 25);
             this.btnManageCategories.TabIndex = 5;
-            this.btnManageCategories.Text = "Категории";
+            this.btnManageCategories.Text = "📁 Категории";
             this.btnManageCategories.UseVisualStyleBackColor = true;
             this.btnManageCategories.Click += new System.EventHandler(this.btnManageCategories_Click);
             //
             // btnPriceList
             //
-            this.btnPriceList.Location = new System.Drawing.Point(715, 10);
+            this.btnPriceList.Location = new System.Drawing.Point(775, 10);
             this.btnPriceList.Name = "btnPriceList";
-            this.btnPriceList.Size = new System.Drawing.Size(110, 30);
+            this.btnPriceList.Size = new System.Drawing.Size(115, 25);
             this.btnPriceList.TabIndex = 17;
-            this.btnPriceList.Text = "Прайс-лист";
+            this.btnPriceList.Text = "💰 Прайс-лист";
             this.btnPriceList.UseVisualStyleBackColor = true;
             this.btnPriceList.Click += new System.EventHandler(this.btnPriceList_Click);
+            //
+            // btnExportSelectedPricePdf
+            //
+            this.btnExportSelectedPricePdf.Location = new System.Drawing.Point(1030, 10);
+            this.btnExportSelectedPricePdf.Name = "btnExportSelectedPricePdf";
+            this.btnExportSelectedPricePdf.Size = new System.Drawing.Size(150, 25);
+            this.btnExportSelectedPricePdf.TabIndex = 20;
+            this.btnExportSelectedPricePdf.Text = "📄 Прайс выбранных";
+            this.btnExportSelectedPricePdf.UseVisualStyleBackColor = true;
+            this.btnExportSelectedPricePdf.Click += new System.EventHandler(this.btnExportSelectedPricePdf_Click);
+            //
+            // cmbBrand
+            //
+            this.cmbBrand.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbBrand.Location = new System.Drawing.Point(385, 10);
+            this.cmbBrand.Name = "cmbBrand";
+            this.cmbBrand.Size = new System.Drawing.Size(150, 25);
+            this.cmbBrand.TabIndex = 19;
+            this.cmbBrand.SelectedIndexChanged += new System.EventHandler(this.cmbBrand_SelectedIndexChanged);
             //
             // cmbCategory
             //
             this.cmbCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbCategory.Location = new System.Drawing.Point(200, 10);
+            this.cmbCategory.Location = new System.Drawing.Point(225, 10);
             this.cmbCategory.Name = "cmbCategory";
-            this.cmbCategory.Size = new System.Drawing.Size(130, 25);
+            this.cmbCategory.Size = new System.Drawing.Size(150, 25);
             this.cmbCategory.TabIndex = 6;
             this.cmbCategory.SelectedIndexChanged += new System.EventHandler(this.cmbCategory_SelectedIndexChanged);
             //
@@ -319,16 +352,16 @@ namespace TovarAccounting
             this.txtSearch.Location = new System.Drawing.Point(15, 10);
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.PlaceholderText = "Поиск...";
-            this.txtSearch.Size = new System.Drawing.Size(130, 23);
+            this.txtSearch.Size = new System.Drawing.Size(200, 23);
             this.txtSearch.TabIndex = 15;
             this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
             //
             // lblTotalValue
             //
-            this.lblTotalValue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblTotalValue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.lblTotalValue.AutoSize = true;
             this.lblTotalValue.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblTotalValue.Location = new System.Drawing.Point(850, 585);
+            this.lblTotalValue.Location = new System.Drawing.Point(15, 595);
             this.lblTotalValue.Name = "lblTotalValue";
             this.lblTotalValue.Size = new System.Drawing.Size(200, 19);
             this.lblTotalValue.TabIndex = 8;
@@ -501,7 +534,10 @@ namespace TovarAccounting
         private System.Windows.Forms.Button btnManageCategories;
         private System.Windows.Forms.Button btnManageBrands;
         private System.Windows.Forms.Button btnPriceList;
+        private System.Windows.Forms.Button btnExportSelectedPricePdf;
+        private System.Windows.Forms.Button btnSetPrices;
         private System.Windows.Forms.ComboBox cmbCategory;
+        private System.Windows.Forms.ComboBox cmbBrand;
         private System.Windows.Forms.Label lblTotalValue;
         private System.Windows.Forms.TextBox txtSearch;
         private System.Windows.Forms.DateTimePicker dtpStartDate;

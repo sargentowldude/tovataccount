@@ -84,6 +84,7 @@ namespace TovarAccounting
             this.cmbCategory.Name = "cmbCategory";
             this.cmbCategory.Size = new System.Drawing.Size(200, 25);
             this.cmbCategory.TabIndex = 5;
+            this.cmbCategory.DisplayMember = "Name";
             //
             // cmbBrand
             //
@@ -92,6 +93,7 @@ namespace TovarAccounting
             this.cmbBrand.Name = "cmbBrand";
             this.cmbBrand.Size = new System.Drawing.Size(170, 25);
             this.cmbBrand.TabIndex = 6;
+            this.cmbBrand.DisplayMember = "Name";
             //
             // txtFlavor
             //

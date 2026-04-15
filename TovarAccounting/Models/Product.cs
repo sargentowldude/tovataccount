@@ -8,5 +8,7 @@ namespace TovarAccounting.Models
         public string Flavor { get; set; } = "";
         public int Quantity { get; set; }
         public decimal PurchasePrice { get; set; }
+        public decimal RetailPrice { get; set; }
+        public decimal WholesalePrice { get; set; }
     }
 }

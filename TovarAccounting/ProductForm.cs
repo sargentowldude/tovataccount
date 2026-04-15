@@ -26,18 +26,22 @@ namespace TovarAccounting
             }
 
             LoadCategories();
-            LoadBrands();
+            LoadBrands(null); // Загружаем все бренды
+
+            // Подписываемся на изменение категории
+            cmbCategory.SelectedIndexChanged += CmbCategory_SelectedIndexChanged;
 
             if (product != null)
             {
-                // Выбираем категорию
                 int catIdx = cmbCategory.Items.IndexOf(product.Category);
                 if (catIdx >= 0)
                     cmbCategory.SelectedIndex = catIdx;
                 else
                     cmbCategory.Text = product.Category;
 
-                // Выбираем бренд
+                // После выбора категории загружаем нужные бренды
+                LoadBrands(catIdx >= 0 ? ((Category)cmbCategory.Items[catIdx]).Id : null);
+
                 int brandIdx = cmbBrand.Items.IndexOf(product.Brand);
                 if (brandIdx >= 0)
                     cmbBrand.SelectedIndex = brandIdx;
@@ -50,32 +54,60 @@ namespace TovarAccounting
             }
         }
 
-        private void LoadCategories()
+        private void CmbCategory_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            var categories = _db.GetCategories();
-            cmbCategory.Items.Clear();
-            cmbCategory.Items.AddRange(categories.ToArray());
+            int? catId = null;
+            if (cmbCategory.SelectedIndex >= 0 && cmbCategory.SelectedItem is Category cat)
+            {
+                catId = cat.Id;
+            }
+            LoadBrands(catId);
         }
 
-        private void LoadBrands()
+        private void LoadCategories()
         {
-            var brands = _db.GetBrands();
+            var categories = _db.GetCategoriesWithDetails();
+            cmbCategory.Items.Clear();
+            foreach (var (id, name, color) in categories)
+            {
+                cmbCategory.Items.Add(new Category { Id = id, Name = name, Color = color });
+            }
+        }
+
+        private void LoadBrands(int? categoryId)
+        {
+            var brands = _db.GetBrandsWithDetails();
             cmbBrand.Items.Clear();
-            cmbBrand.Items.AddRange(brands.ToArray());
+
+            // Фильтруем: если категория выбрана — показываем бренды этой категории + непривязанные
+            List<(int Id, string Name, int? CategoryId, string Color)> filteredBrands;
+            if (categoryId.HasValue)
+            {
+                filteredBrands = brands.FindAll(b => b.CategoryId == categoryId.Value || b.CategoryId == null);
+            }
+            else
+            {
+                filteredBrands = brands;
+            }
+
+            foreach (var (id, name, catId, color) in filteredBrands)
+            {
+                cmbBrand.Items.Add(new Brand { Id = id, Name = name, CategoryId = catId, Color = color });
+            }
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(cmbCategory.Text))
+            if (cmbCategory.SelectedItem == null || string.IsNullOrWhiteSpace(cmbCategory.Text))
             {
-                MessageBox.Show("Введите категорию", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Выберите категорию", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 cmbCategory.Focus();
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(cmbBrand.Text))
+            if (cmbBrand.SelectedItem == null || string.IsNullOrWhiteSpace(cmbBrand.Text))
             {
-                MessageBox.Show("Введите бренд/линейку", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Выберите бренд/линейку", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 cmbBrand.Focus();
                 return;
             }
@@ -87,11 +119,14 @@ namespace TovarAccounting
                 return;
             }
 
+            var category = (Category)cmbCategory.SelectedItem;
+            var brand = (Brand)cmbBrand.SelectedItem;
+
             var product = new Product
             {
                 Id = _product?.Id ?? 0,
-                Category = cmbCategory.Text.Trim(),
-                Brand = cmbBrand.Text.Trim(),
+                Category = category.Name,
+                Brand = brand.Name,
                 Flavor = txtFlavor.Text.Trim(),
                 Quantity = (int)numQuantity.Value,
                 PurchasePrice = numPurchasePrice.Value
@@ -121,7 +156,10 @@ namespace TovarAccounting
             using var form = new BrandsForm(_db);
             if (form.ShowDialog() == DialogResult.OK)
             {
-                LoadBrands();
+                int? catId = null;
+                if (cmbCategory.SelectedIndex >= 0 && cmbCategory.SelectedItem is Category cat)
+                    catId = cat.Id;
+                LoadBrands(catId);
             }
         }
     }
